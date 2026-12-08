@@ -291,10 +291,9 @@ async function handleCallback(request: Request, env: Env, url: URL): Promise<Res
   const allowedOrigins = resolveAllowedOrigins(url, env.OAUTH_ALLOWED_ORIGIN);
   const clearCookie = buildCookieHeader('', 0, url.protocol === 'https:');
   const baseHeaders: Record<string, string> = {
-    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Type': 'text/html;charset=UTF-8',
     'Cache-Control': 'no-store',
     'X-Robots-Tag': 'noindex, nofollow',
-    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
     'Set-Cookie': clearCookie,
   };
 
