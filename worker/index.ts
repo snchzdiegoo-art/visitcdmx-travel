@@ -73,7 +73,7 @@ function buildCookieHeader(value: string, maxAge: number, isHttps: boolean): str
     `${STATE_COOKIE_NAME}=${value}`,
     'HttpOnly',
     'SameSite=Lax',
-    'Path=/api/',
+    'Path=/',
     `Max-Age=${maxAge}`,
   ];
   if (isHttps) {
@@ -193,21 +193,24 @@ function renderOAuthCallbackHtml(
     </div>
     <script>
       (function () {
+        var handshake = 'authorizing:github';
         var authMessage = ${safeMessageJson};
         var allowedOrigins = ${safeOriginsJson};
         if (!window.opener) {
           return;
         }
         function receiveMessage(event) {
+          if (event.data !== handshake) {
+            return;
+          }
           if (allowedOrigins.indexOf(event.origin) === -1) {
             return;
           }
           window.removeEventListener('message', receiveMessage, false);
           window.opener.postMessage(authMessage, event.origin);
-          window.close();
         }
         window.addEventListener('message', receiveMessage, false);
-        window.opener.postMessage('authorizing:github', '*');
+        window.opener.postMessage(handshake, '*');
       })();
     </script>
   </body>
@@ -291,6 +294,7 @@ async function handleCallback(request: Request, env: Env, url: URL): Promise<Res
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Robots-Tag': 'noindex, nofollow',
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
     'Set-Cookie': clearCookie,
   };
 
