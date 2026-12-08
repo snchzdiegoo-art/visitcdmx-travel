@@ -1,0 +1,311 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import theme from '../../config/theme.json';
+import { getIntegrations } from '../../lib/i18n';
+
+const integrations = getIntegrations();
+const { admin, analytics } = integrations;
+const repoFull =
+  admin.repoOwner && admin.repoName ? `${admin.repoOwner}/${admin.repoName}` : 'tu-usuario/tu-repositorio';
+const repoUrl =
+  admin.repoOwner && admin.repoName ? `https://github.com/${repoFull}` : 'https://github.com/';
+const siteUrl = theme.destination.siteUrl.replace(/\/+$/, '');
+---
+
+<BaseLayout
+  title={`Instructivo de Uso del Propietario | ${theme.destination.brandName}`}
+  description={`Manual detallado marca blanca para administrar tours, widgets de Bókun en tiempo real y analítica en ${theme.destination.brandName}.`}
+  locale="es"
+  noindex={true}
+  noAnalytics={true}
+  minimalChrome={true}
+>
+  <!-- Top Action Bar (hidden on print) -->
+  <header class="no-print sticky top-0 z-40 bg-obsidian text-ivory border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a
+          href="/admin/"
+          class="text-xs font-semibold text-ivory/80 hover:text-white transition-colors whitespace-nowrap"
+        >
+          ← Portal del Propietario
+        </a>
+        <span class="text-white/25">|</span>
+        <span class="font-editorial text-base font-bold text-white truncate">
+          Manual Oficial · {theme.destination.brandName}
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="/admin/cms/"
+          class="hidden sm:inline-flex items-center rounded-full border border-white/20 hover:border-white/45 text-ivory text-xs font-semibold px-3.5 py-2 transition-colors"
+        >
+          Abrir CMS
+        </a>
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center gap-1.5 rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold px-4 py-2 transition-colors cursor-pointer"
+        >
+          Imprimir / Guardar como PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+    <!-- Document Cover Header -->
+    <header class="rounded-3xl bg-white border border-hairline p-7 sm:p-10 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="inline-flex items-center rounded-full bg-obsidian text-ivory text-[11px] font-semibold px-3 py-1">
+          Manual de Operación y Autoadministración
+        </span>
+        <span class="text-xs text-stone font-mono">{theme.destination.domain}</span>
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-obsidian leading-tight">
+        Instructivo del Propietario: {theme.destination.brandName}
+      </h1>
+      <p class="text-sm sm:text-base text-charcoal leading-relaxed">
+        Esta guía paso a paso permite a tu equipo operar el sitio web de <strong>{theme.operator.legalName}</strong>
+        con <strong>100% autonomía</strong>: iniciar sesión con usuario y contraseña, subir nuevos tours bilingües EN/ES,
+        conectar nuevos <strong>widgets de Bókun en tiempo real</strong>, actualizar videos o precios y consultar tus
+        estadísticas de visitas y ventas en vivo.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+        <div class="rounded-2xl bg-ivory border border-hairline p-3.5">
+          <p class="text-stone uppercase tracking-wider text-[10px] font-bold">Portal del Propietario</p>
+          <p class="font-mono font-semibold text-obsidian mt-1 break-all">{siteUrl}/admin/</p>
+        </div>
+        <div class="rounded-2xl bg-ivory border border-hairline p-3.5">
+          <p class="text-stone uppercase tracking-wider text-[10px] font-bold">Administrador CMS</p>
+          <p class="font-mono font-semibold text-obsidian mt-1 break-all">{siteUrl}/admin/cms/</p>
+        </div>
+        <div class="rounded-2xl bg-ivory border border-hairline p-3.5">
+          <p class="text-stone uppercase tracking-wider text-[10px] font-bold">Publicación Automática</p>
+          <p class="font-semibold text-obsidian mt-1">~45 segundos (Cloudflare)</p>
+        </div>
+      </div>
+
+      <!-- Quick Table of Contents -->
+      <nav class="no-print pt-3 border-t border-hairline flex flex-wrap gap-2 text-xs" aria-label="Índice del manual">
+        <a href="#sec-1" class="rounded-full bg-ivory hover:bg-sand border border-hairline px-3 py-1.5 font-medium text-obsidian">1. Acceso Seguro</a>
+        <a href="#sec-2" class="rounded-full bg-ivory hover:bg-sand border border-hairline px-3 py-1.5 font-medium text-obsidian">2. Crear / Editar Tours</a>
+        <a href="#sec-3" class="rounded-full bg-ivory hover:bg-sand border border-hairline px-3 py-1.5 font-medium text-obsidian">3. Conectar Widgets Bókun</a>
+        <a href="#sec-4" class="rounded-full bg-ivory hover:bg-sand border border-hairline px-3 py-1.5 font-medium text-obsidian">4. Hero, Videos y Divisa</a>
+        <a href="#sec-5" class="rounded-full bg-ivory hover:bg-sand border border-hairline px-3 py-1.5 font-medium text-obsidian">5. Métricas en Tiempo Real</a>
+        <a href="#sec-6" class="rounded-full bg-ivory hover:bg-sand border border-hairline px-3 py-1.5 font-medium text-obsidian">6. Deshacer Errores (Git)</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1 -->
+    <section id="sec-1" class="print-avoid-break rounded-3xl bg-white border border-hairline p-7 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-full bg-obsidian text-white font-bold text-sm flex items-center justify-center shrink-0">1</span>
+        <h2 class="font-editorial text-2xl font-bold text-obsidian">
+          Cómo acceder con usuario y contraseña
+        </h2>
+      </div>
+      <p class="text-sm text-charcoal leading-relaxed">
+        El Administrador de Recursos (<code>/admin/cms/</code>) utiliza autenticación profesional directamente contra tu
+        cuenta privada de <strong>GitHub</strong> mediante el Worker OAuth integrado en tu dominio (<code>/api/auth</code>).
+        No necesitas pagar licencias mensuales de CMS ni recordar servidores externos.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="rounded-2xl bg-ivory border border-hairline p-4 space-y-2">
+          <p class="font-bold text-obsidian">Opción A — Botón "Iniciar sesión con GitHub" (Recomendada)</p>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-charcoal leading-relaxed">
+            <li>Abre <code>{siteUrl}/admin/cms/</code> en Chrome, Safari o Edge.</li>
+            <li>Haz clic en <strong>Iniciar sesión con GitHub</strong>.</li>
+            <li>Ingresa el correo, contraseña y código 2FA de tu cuenta de GitHub autorizada.</li>
+            <li>La ventana se cerrará sola y verás el panel visual en español.</li>
+          </ol>
+        </div>
+        <div class="rounded-2xl bg-ivory border border-hairline p-4 space-y-2">
+          <p class="font-bold text-obsidian">Opción B — Acceso inmediato con Personal Access Token (PAT)</p>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-charcoal leading-relaxed">
+            <li>Si aún no activan la GitHub OAuth App en Cloudflare, haz clic en <em>Sign in with Token</em>.</li>
+            <li>En GitHub ve a <em>Settings → Developer settings → Personal access tokens (Fine-grained)</em>.</li>
+            <li>Otorga permiso de lectura/escritura en <strong>Contents</strong> únicamente al repositorio <code>{repoFull}</code>.</li>
+            <li>Pega el token una sola vez; quedará guardado de forma local en tu navegador.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="text-xs text-stone bg-sand/60 rounded-xl p-3.5 border border-hairline">
+        <strong>Seguridad de equipo:</strong> Si un colaborador deja la empresa, solo elimínalo en GitHub
+        (<code>{repoFull} → Settings → Collaborators</code>) y perderá acceso al CMS de inmediato en menos de 30 segundos.
+      </p>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec-2" class="print-avoid-break rounded-3xl bg-white border border-hairline p-7 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-full bg-obsidian text-white font-bold text-sm flex items-center justify-center shrink-0">2</span>
+        <h2 class="font-editorial text-2xl font-bold text-obsidian">
+          Cómo crear o editar un tour (sin romper el diseño)
+        </h2>
+      </div>
+      <p class="text-sm text-charcoal leading-relaxed">
+        El CMS utiliza <strong>formularios estructurados</strong>: nunca verás código HTML ni podrás descuadrar la versión móvil.
+        Al guardar y publicar un cambio, Cloudflare reconstruye y actualiza automáticamente la página en inglés (<code>/experiences/slug/</code>),
+        la página en español (<code>/es/experiencias/slug/</code>), el <code>sitemap-index.xml</code>, el Schema JSON-LD y el archivo <code>/llms.txt</code> para buscadores de IA.
+      </p>
+
+      <ol class="list-decimal pl-5 space-y-2.5 text-sm text-charcoal leading-relaxed">
+        <li>Dentro de <code>/admin/cms/</code>, selecciona la colección <strong>Experiencias y Tours</strong> en el menú izquierdo.</li>
+        <li>Para modificar uno existente, haz clic sobre su nombre. Para subir uno nuevo, presiona <strong>Nueva Experiencia / Tour</strong>.</li>
+        <li>Completa ambos idiomas (<strong>Inglés EN</strong> y <strong>Español ES</strong>): Título, Subtítulo Corto, Resumen SEO, Introducción Editorial y Etiqueta de Duración.</li>
+        <li>Define el <strong>Precio Directo Web (USD)</strong> (el sitio calcula automáticamente MXN) y, si aplica, el <strong>Precio Comparativo en OTAs</strong> para mostrar el ahorro directo.</li>
+        <li>Llena con claridad el bloque <strong>No Surprise Fees</strong> (<em>Incluido en tu Tarifa</em>, <em>No Incluido</em> y <em>Nota Cero Cargos Sorpresa</em>) — esto reduce abandonos en el checkout.</li>
+        <li>Agrega el <strong>Itinerario paso a paso</strong>, al menos <strong>2 Preguntas Frecuentes</strong> y <strong>mínimo 2 Reseñas Verificadas 5★</strong> (aparecen junto al botón de reserva).</li>
+        <li>Haz clic en <strong>Guardar / Publicar</strong> en la esquina superior derecha. Espera ~45 segundos y recarga tu sitio público.</li>
+      </ol>
+
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-1.5">
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-950">
+          Regla de Oro para Fotografías (Velocidad Móvil &ge; 90 Core Web Vitals)
+        </p>
+        <ul class="list-disc pl-5 text-xs text-amber-950/90 space-y-1 leading-relaxed">
+          <li>Formato ideal: <strong>WebP o JPG comprimido</strong> (usa herramientas gratuitas como Squoosh.app o TinyPNG antes de subir).</li>
+          <li>Peso máximo recomendado: <strong>menos de 500 KB por foto</strong> y proporción horizontal <strong>1600×1000 px</strong> (16:10).</li>
+          <li>Llena siempre el campo <strong>Texto Alternativo (Alt)</strong> en EN y ES: ayuda a Google Imágenes, accesibilidad y visibilidad en IA.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec-3" class="print-avoid-break rounded-3xl bg-white border border-hairline p-7 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-full bg-terracotta text-white font-bold text-sm flex items-center justify-center shrink-0">3</span>
+        <h2 class="font-editorial text-2xl font-bold text-obsidian">
+          Cómo conectar un nuevo widget de Bókun en tiempo real
+        </h2>
+      </div>
+      <p class="text-sm text-charcoal leading-relaxed">
+        Cada experiencia publicada en el CMS se enlaza al motor de reservas en vivo de Bókun usando un solo script ligero (<code>defer</code>),
+        manteniendo la sincronización automática de idioma (EN/ES) y divisa (USD/MXN).
+      </p>
+
+      <ol class="list-decimal pl-5 space-y-2.5 text-sm text-charcoal leading-relaxed">
+        <li>
+          <strong>Verifica tu Canal de Reserva (solo la primera vez):</strong> En Bókun ve a
+          <em>Settings → Booking channels</em>, copia el <strong>UUID</strong> del canal de este sitio y pégalo en el CMS dentro de
+          <em>Configuración del Sitio → Bókun, WhatsApp y Analítica → Bókun Booking Channel UUID</em>.
+        </li>
+        <li>
+          <strong>Copia el Experience ID del nuevo tour:</strong> En Bókun ve a <em>Products → Experiences</em>, abre el producto y copia su
+          número identificador (ej. <code>1230577</code>).
+        </li>
+        <li>
+          <strong>Paso Crítico Obligatorio — Product Distribution:</strong> Dentro de Bókun (<em>Sales tools → Booking channels → tu canal → Product distribution</em>),
+          asegúrate de marcar el nuevo producto como <strong>habilitado para este canal</strong>. Si omites este paso, el calendario aparecerá sin disponibilidad.
+        </li>
+        <li>
+          <strong>Evita sobreventa (si el tour también está en Viator/GYG):</strong> Si creaste un producto exclusivo web con mejor tarifa,
+          enlázalo en Bókun (<em>Experiences → Resource Management</em>) al mismo recurso compartido que el producto de OTA.
+        </li>
+        <li>
+          <strong>Pega el ID en el CMS:</strong> En <em>Experiencias y Tours</em>, pega el número en el campo <strong>Bókun Experience ID</strong> y deja
+          <em>Tipo de Widget Bókun</em> en <strong>Calendario de Reserva Directa (Recomendado)</strong>.
+        </li>
+      </ol>
+
+      <div class="rounded-2xl bg-ivory border border-hairline p-4 text-xs text-charcoal space-y-1.5">
+        <p class="font-bold text-obsidian">Modos avanzados de widget (opcionales y sanitizados)</p>
+        <p>
+          Si en algún producto especial deseas mostrar la ficha completa de Bókun en lugar del calendario limpio, cambia
+          <code>Tipo de Widget Bókun</code> a <strong>Página de Producto Bókun</strong>. Para rutas especiales de Bókun elige
+          <strong>Ruta Avanzada</strong> y pega únicamente enlaces oficiales que inicien con
+          <code>https://widgets.bokun.io/online-sales/...</code> (el sistema bloquea automáticamente cualquier código externo no autorizado).
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-4" class="print-avoid-break rounded-3xl bg-white border border-hairline p-7 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-full bg-obsidian text-white font-bold text-sm flex items-center justify-center shrink-0">4</span>
+        <h2 class="font-editorial text-2xl font-bold text-obsidian">
+          Cómo editar el Hero, videos, tipo de cambio y datos de contacto
+        </h2>
+      </div>
+      <p class="text-sm text-charcoal leading-relaxed">
+        Toda la identidad del sitio vive en <strong>Configuración del Sitio → Identidad, Hero y Colonias</strong>:
+      </p>
+      <ul class="list-disc pl-5 space-y-2 text-sm text-charcoal leading-relaxed">
+        <li><strong>Cambiar textos del Hero:</strong> Edita <em>Cintillo Superior (Eyebrow)</em>, <em>Titular Principal (H1)</em> y <em>Subtítulo</em> en inglés y español.</li>
+        <li><strong>Alternar Video vs. Imagen estática:</strong> En <em>Modo Visual del Hero</em> elige <code>Carrusel de Videos MP4</code> o <code>Imagen Estática de Portada</code>.</li>
+        <li><strong>Actualizar tipo de cambio referencial MXN/USD:</strong> Ajusta <em>Tipo de Cambio Referencial</em> (ej. <code>19.08</code>). El cobro final en Bókun/Stripe siempre usa la tasa oficial de Stripe.</li>
+        <li><strong>Actualizar reseñas de Google o WhatsApp:</strong> Modifica <em>Calificación Google</em> y <em>Total de Reseñas</em> en <em>Datos del Operador</em>, o cambia el número en <em>Bókun, WhatsApp y Analítica</em>.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-5" class="print-avoid-break rounded-3xl bg-white border border-hairline p-7 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-full bg-cobalt text-white font-bold text-sm flex items-center justify-center shrink-0">5</span>
+        <h2 class="font-editorial text-2xl font-bold text-obsidian">
+          Cómo leer tus métricas en tiempo real (Triple Stack $0/mes)
+        </h2>
+      </div>
+      <p class="text-sm text-charcoal leading-relaxed">
+        Tu sitio está preparado para operar con tres herramientas gratuitas de nivel corporativo (y excluye automáticamente las
+        visitas a <code>/admin/*</code> para que tus pruebas internas no ensucien los números):
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="rounded-2xl bg-ivory border border-hairline p-4 space-y-2">
+          <p class="font-bold text-obsidian text-sm">1. Google Analytics 4 + GTM</p>
+          <p class="text-charcoal leading-relaxed">
+            Entra a <a href={analytics.ga4DashboardUrl} target="_blank" rel="noopener noreferrer" class="text-cobalt underline">analytics.google.com</a> → <strong>Informes → Tiempo real</strong> para ver cuántos visitantes hay ahora mismo, qué tour están viendo, tiempo promedio de interacción y ventas confirmadas (<code>purchase</code>) desde Bókun.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-ivory border border-hairline p-4 space-y-2">
+          <p class="font-bold text-obsidian text-sm">2. Microsoft Clarity</p>
+          <p class="text-charcoal leading-relaxed">
+            Entra a <a href={analytics.clarityDashboardUrl} target="_blank" rel="noopener noreferrer" class="text-cobalt underline">clarity.microsoft.com</a> para ver <strong>Mapas de Calor</strong> (dónde hacen clic y hasta dónde bajan en móvil) y <strong>Grabaciones</strong> de sesiones reales para descubrir por qué un usuario reservó o dudó.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-ivory border border-hairline p-4 space-y-2">
+          <p class="font-bold text-obsidian text-sm">3. Cloudflare Web Analytics</p>
+          <p class="text-charcoal leading-relaxed">
+            Entra a <a href={analytics.cloudflareAnalyticsUrl} target="_blank" rel="noopener noreferrer" class="text-cobalt underline">dash.cloudflare.com</a> → <strong>Analytics & Logs → Web Analytics</strong> para monitorear tráfico total sin bloqueadores de cookies y tus puntajes reales de velocidad (Core Web Vitals).
+          </p>
+        </div>
+      </div>
+
+      <p class="text-xs text-stone">
+        <strong>Tip Ejecutivo:</strong> Si conectas tu reporte de <strong>Google Looker Studio</strong> pegando la URL de inserción
+        (<code>https://lookerstudio.google.com/embed/...</code>) en el CMS, podrás ver tus gráficas diarias directamente dentro de
+        <code>{siteUrl}/admin/</code> sin abrir múltiples pestañas.
+      </p>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec-6" class="print-avoid-break rounded-3xl bg-white border border-hairline p-7 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-full bg-emerald-700 text-white font-bold text-sm flex items-center justify-center shrink-0">6</span>
+        <h2 class="font-editorial text-2xl font-bold text-obsidian">
+          Respaldo automático y cómo deshacer errores en 1 clic (Git)
+        </h2>
+      </div>
+      <p class="text-sm text-charcoal leading-relaxed">
+        Cada vez que alguien guarda un tour o edita un precio en <code>/admin/cms/</code>, el sistema crea una copia exacta
+        con fecha, hora y autor dentro de tu repositorio privado de GitHub (<code>{repoFull}</code>). Es imposible perder tu sitio
+        por un error humano.
+      </p>
+      <ol class="list-decimal pl-5 space-y-2 text-sm text-charcoal leading-relaxed">
+        <li>Abre el historial de cambios en <a href={`${repoUrl}/commits/${admin.repoBranch}`} target="_blank" rel="noopener noreferrer" class="text-cobalt underline break-all">{repoUrl}/commits/{admin.repoBranch}</a>.</li>
+        <li>Identifica el cambio equivocado (verás el título del tour editado y la hora exacta).</li>
+        <li>Haz clic en ese cambio → botón <strong>Revert</strong> (o solicita el rollback en Cloudflare Workers → <em>Deployments → Rollback to this deployment</em>).</li>
+        <li>En menos de 45 segundos el sitio vuelve exactamente al estado anterior sin pérdida de reservas ni fotos.</li>
+      </ol>
+    </section>
+
+    <!-- Print Footer -->
+    <footer class="pt-4 border-t border-hairline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-stone">
+      <p>Manual Oficial del Propietario · {theme.destination.brandName} ({theme.operator.legalName})</p>
+      <p>Soporte técnico opcional: {admin.supportEmail}</p>
+    </footer>
+  </article>
+</BaseLayout>

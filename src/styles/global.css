@@ -54,3 +54,27 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Print optimization for White-Label Owner's Manual (/admin/guia/) */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 11pt;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+}

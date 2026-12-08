@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import theme from '../config/theme.json';
 import { getBokunChannelUuid, getWhatsappUrl, uiCopy, type Locale } from '../lib/i18n';
+import { resolveBokunWidgetSrc } from '../lib/security';
 
 interface Props {
   tour: CollectionEntry<'tours'>['data'];
@@ -11,15 +12,18 @@ interface Props {
 const { tour, locale } = Astro.props;
 const copy = uiCopy[locale];
 const bokunUuid = getBokunChannelUuid();
-const hasLiveBokun = bokunUuid.length > 0;
 const whatsappUrl = getWhatsappUrl(locale, tour.title[locale]);
 const isSeasonal = tour.catalogType === 'seasonal';
 const isTransfer = tour.catalogType === 'transfer';
 
-// Official Bókun Calendar Widget embed endpoint when live channel UUID is set
-const liveCalendarSrc = hasLiveBokun
-  ? `https://widgets.bokun.io/online-sales/${bokunUuid}/experience-calendar/${tour.bokunId}?partialView=1`
-  : '';
+// Sanitized official Bókun widget embed endpoint (calendar default | product-page | validated custom-path)
+const liveCalendarSrc = resolveBokunWidgetSrc({
+  bokunUuid,
+  bokunId: tour.bokunId,
+  widgetType: tour.bokunWidgetType,
+  customWidgetPath: tour.bokunCalendarWidgetPath,
+});
+const hasLiveBokun = liveCalendarSrc.length > 0;
 ---
 
 <aside id="booking-calendar" class="space-y-5">
@@ -221,8 +225,8 @@ const liveCalendarSrc = hasLiveBokun
             </p>
             <p class="leading-relaxed">
               {locale === 'es'
-                ? `En cuanto pegues el Booking Channel UUID de VisitCDMX.travel en .env, este botón abrirá el checkout en vivo del producto #${tour.bokunId} sin salir de visitcdmx.travel.`
-                : `Once your VisitCDMX.travel Booking Channel UUID is set in .env, this panel automatically loads live Bókun calendar & Stripe checkout for product #${tour.bokunId}.`}
+                ? `En cuanto pegues el Booking Channel UUID de ${theme.destination.brandName} en /admin/cms/ (o .env), este botón abrirá el checkout en vivo del producto #${tour.bokunId} sin salir de ${theme.destination.domain}.`
+                : `Once your ${theme.destination.brandName} Booking Channel UUID is set in /admin/cms/ (or .env), this panel automatically loads live Bókun calendar & Stripe checkout for product #${tour.bokunId}.`}
             </p>
             <a
               href={whatsappUrl}
@@ -262,7 +266,7 @@ const liveCalendarSrc = hasLiveBokun
       <p class="text-xs font-bold uppercase tracking-[0.15em] text-obsidian">
         {locale === 'es' ? 'Lo que dicen nuestros viajeros' : 'Verified Traveler Voices'}
       </p>
-      <span class="text-xs font-semibold text-mezcal">★★★★★ 4.8/5</span>
+      <span class="text-xs font-semibold text-mezcal">★★★★★ {theme.operator.googleRating}/5</span>
     </div>
     <div class="space-y-3.5">
       {tour.reviews.slice(0, 2).map((rev) => (

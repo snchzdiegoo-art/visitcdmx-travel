@@ -1,0 +1,580 @@
+backend:
+  name: github
+  repo: snchzdiegoo-art/visitcdmx-travel
+  branch: main
+  base_url: https://visitcdmx.travel
+  auth_endpoint: api/auth
+
+locale: es
+site_url: https://visitcdmx.travel
+display_url: https://visitcdmx.travel
+logo_url: /favicon.svg
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  # ===========================================================================
+  # 1. EXPERIENCIAS Y TOURS (src/content/tours/*.json)
+  # ===========================================================================
+  - name: tours
+    label: Experiencias y Tours
+    label_singular: Experiencia / Tour
+    description: "Crea, edita o pausa tours bilingües EN/ES y conecta nuevos Experience IDs de Bókun. Al publicar, el sitio, sitemap y llms.txt se actualizan automáticamente en ~45 segundos."
+    folder: src/content/tours
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{fields.bokunId}}-{{fields.slug}}"
+    identifier_field: slug
+    summary: "#{{bokunId}} · {{title.es}} · ${{priceUsd}} USD"
+    sortable_fields: ["order", "priceUsd", "bokunId"]
+    fields:
+      - label: "Bókun Experience ID"
+        name: bokunId
+        widget: string
+        required: true
+        hint: "Número de producto en Bókun (Products → Experiences). Ej: 1230577. Recuerda activar el producto en Product Distribution."
+        pattern:
+          - "^[A-Za-z0-9_-]+$"
+          - "Solo números, letras o guiones sin espacios."
+
+      - label: "Tipo de Widget Bókun"
+        name: bokunWidgetType
+        widget: select
+        default: calendar
+        required: true
+        hint: "Recomendado: 'Calendario de Reserva Directa' (1 solo script diferido para máxima velocidad móvil)."
+        options:
+          - { label: "Calendario de Reserva Directa (Recomendado)", value: calendar }
+          - { label: "Página de Producto Bókun", value: product-page }
+          - { label: "Ruta Avanzada Bókun (widgets.bokun.io)", value: custom-path }
+
+      - label: "Ruta Personalizada de Widget Bókun (Solo si eliges Ruta Avanzada)"
+        name: bokunCalendarWidgetPath
+        widget: string
+        required: false
+        hint: "Opcional. Por seguridad solo acepta URLs oficiales https://widgets.bokun.io/online-sales/..."
+        pattern:
+          - "^$|^https://widgets\\.bokun\\.io/online-sales/.+"
+          - "Debe iniciar estrictamente con https://widgets.bokun.io/online-sales/"
+
+      - label: "Código Interno / Nota Operativa (Opcional)"
+        name: internalCode
+        widget: string
+        required: false
+        hint: "Ej. 'For Website Use Only'. No afecta la reserva."
+
+      - label: "URL Amigable (Slug)"
+        name: slug
+        widget: string
+        required: true
+        hint: "En minúsculas, sin espacios ni acentos. Define la URL /experiences/<slug>/ y /es/experiencias/<slug>/."
+        pattern:
+          - "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          - "Usa solo minúsculas, números y guiones (ej. teotihuacan-amanecer)."
+
+      - label: "Orden de Aparición"
+        name: order
+        widget: number
+        value_type: int
+        default: 10
+        min: 1
+        hint: "Número menor aparece primero en el catálogo."
+
+      - label: "Tipo de Catálogo"
+        name: catalogType
+        widget: select
+        default: permanent
+        options:
+          - { label: "Experiencia Permanente", value: permanent }
+          - { label: "Festival / Estacional", value: seasonal }
+          - { label: "Traslado Privado", value: transfer }
+
+      - label: "Sección / Filtro Principal"
+        name: sectionId
+        widget: select
+        default: must-sees
+        options:
+          - { label: "Imprescindibles (Must-Sees)", value: must-sees }
+          - { label: "Tacos, Comida y Mezcal", value: food-mezcal }
+          - { label: "Cultura y Patrimonio", value: culture-heritage }
+          - { label: "Historia y Museos", value: history-museums }
+          - { label: "Escapadas de un Día (Day Trips)", value: day-trips }
+          - { label: "Festividades / Estacional", value: seasonal }
+          - { label: "Traslados Privados", value: transfers }
+
+      - label: "Categoría Arival (Tipo de Operador)"
+        name: arivalOperatorType
+        widget: select
+        default: Tours
+        options: ["Tours", "Events", "Transportation", "Activities", "Attractions"]
+
+      - label: "Subcategoría Arival"
+        name: arivalCategory
+        widget: string
+        default: "Tours > Sightseeing"
+        hint: "Ej. Tours > Sightseeing, Tours > Food & Drink, Tours > Day Trips, Transportation > Transfers"
+
+      - label: "Etiquetas (Tags SEO / Arival)"
+        name: arivalTags
+        widget: list
+        required: false
+        default: ["Small Group", "Direct Web Rate"]
+        field:
+          label: Etiqueta
+          name: tag
+          widget: string
+
+      - label: "Colonia / Zona (ID de neighborhood)"
+        name: neighborhood
+        widget: string
+        default: centro-reforma
+        hint: "Debe coincidir con una zona configurada (ej. teotihuacan, coyoacan, xochimilco, centro-reforma, roma-condesa, taxco-cuernavaca)."
+
+      - label: "Elegibilidad Google Things to Do (GTTD)"
+        name: gttdEligible
+        widget: select
+        default: "yes"
+        options:
+          - { label: "Sí (Elegible)", value: "yes" }
+          - { label: "Condicional", value: conditional }
+          - { label: "No aplica", value: "no" }
+
+      - label: "Mostrar Insignia 'Tarifa Directa Web'"
+        name: directWebRateBadge
+        widget: boolean
+        default: true
+
+      - label: "Destacar en Portada"
+        name: featured
+        widget: boolean
+        default: false
+
+      - label: "Ventana Estacional (Solo para festivales/temporadas)"
+        name: seasonalWindow
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { label: "Inglés (EN)", name: en, widget: string, required: false }
+          - { label: "Español (ES)", name: es, widget: string, required: false }
+
+      - label: "Formato de Grupo"
+        name: groupType
+        widget: select
+        default: small-group
+        options:
+          - { label: "Grupo Pequeño (Small Group)", value: small-group }
+          - { label: "Privado (Private)", value: private }
+
+      - label: "Tamaño Máximo de Grupo"
+        name: maxGroupSize
+        widget: number
+        value_type: int
+        default: 12
+        min: 1
+
+      - label: "Duración en Horas"
+        name: durationHours
+        widget: number
+        value_type: float
+        default: 4
+        min: 0.5
+
+      - label: "Etiqueta de Duración (Bilingüe)"
+        name: durationLabel
+        widget: object
+        fields:
+          - { label: "Inglés (EN)", name: en, widget: string, hint: "Ej. 4 hours · Evening Food & Mezcal" }
+          - { label: "Español (ES)", name: es, widget: string, hint: "Ej. 4 horas · Ruta Nocturna de Tacos y Mezcal" }
+
+      - label: "Precio Directo Web (USD)"
+        name: priceUsd
+        widget: number
+        value_type: float
+        min: 1
+        hint: "Tarifa base en USD. El sitio calcula automáticamente el equivalente en MXN."
+
+      - label: "Precio Comparativo en OTAs (USD · Opcional)"
+        name: otaComparisonUsd
+        widget: number
+        value_type: float
+        required: false
+        hint: "Opcional. Muestra el ahorro tachado frente a Viator/GetYourGuide."
+
+      - label: "Título del Tour (Bilingüe)"
+        name: title
+        widget: object
+        fields:
+          - { label: "Título en Inglés (EN)", name: en, widget: string }
+          - { label: "Título en Español (ES)", name: es, widget: string }
+
+      - label: "Subtítulo Corto / Gancho (Bilingüe)"
+        name: shortTagline
+        widget: object
+        fields:
+          - { label: "Inglés (EN)", name: en, widget: string }
+          - { label: "Español (ES)", name: es, widget: string }
+
+      - label: "Resumen SEO y Tarjeta (Bilingüe)"
+        name: summary
+        widget: object
+        fields:
+          - { label: "Inglés (EN)", name: en, widget: text }
+          - { label: "Español (ES)", name: es, widget: text }
+
+      - label: "Introducción Editorial (Bilingüe)"
+        name: editorialIntro
+        widget: object
+        fields:
+          - { label: "Inglés (EN)", name: en, widget: text }
+          - { label: "Español (ES)", name: es, widget: text }
+
+      - label: "Fotografía Principal (Hero)"
+        name: heroImage
+        widget: image
+        required: true
+        hint: "Regla de rendimiento: usa WebP o JPG horizontal (1600×1000 px) menor a 500 KB."
+
+      - label: "Texto Alternativo de Foto Principal (SEO / Accesibilidad Obligatorio)"
+        name: heroImageAlt
+        widget: object
+        fields:
+          - { label: "Descripción en Inglés (EN)", name: en, widget: string }
+          - { label: "Descripción en Español (ES)", name: es, widget: string }
+
+      - label: "Galería de Fotos"
+        name: gallery
+        widget: list
+        min: 1
+        summary: "{{fields.src}}"
+        fields:
+          - { label: "Imagen", name: src, widget: image }
+          - label: "Texto Alternativo (Alt)"
+            name: alt
+            widget: object
+            fields:
+              - { label: "Inglés (EN)", name: en, widget: string }
+              - { label: "Español (ES)", name: es, widget: string }
+
+      - label: "Punto de Encuentro y Pick-up"
+        name: meetingPoint
+        widget: object
+        fields:
+          - label: "Nombre del Punto de Encuentro"
+            name: name
+            widget: object
+            fields:
+              - { label: "Inglés (EN)", name: en, widget: string }
+              - { label: "Español (ES)", name: es, widget: string }
+          - { label: "Dirección Completa", name: address, widget: string }
+          - { label: "¿Incluye Pick-up en Hotel?", name: pickupIncluded, widget: boolean, default: false }
+          - { label: "Consulta para Google Maps", name: mapQuery, widget: string, hint: "Ej. Angel de la Independencia, Mexico City" }
+
+      - label: "Incluido en tu Tarifa (No Surprise Fees)"
+        name: included
+        widget: object
+        fields:
+          - label: "Incluye (Inglés · EN)"
+            name: en
+            widget: list
+            field: { label: Punto incluido, name: item, widget: string }
+          - label: "Incluye (Español · ES)"
+            name: es
+            widget: list
+            field: { label: Punto incluido, name: item, widget: string }
+
+      - label: "No Incluido (Transparencia Total)"
+        name: notIncluded
+        widget: object
+        fields:
+          - label: "No Incluye (Inglés · EN)"
+            name: en
+            widget: list
+            required: false
+            field: { label: Punto no incluido, name: item, widget: string }
+          - label: "No Incluye (Español · ES)"
+            name: es
+            widget: list
+            required: false
+            field: { label: Punto no incluido, name: item, widget: string }
+
+      - label: "Nota 'Cero Cargos Sorpresa' (No Surprise Note)"
+        name: noSurpriseNote
+        widget: object
+        fields:
+          - { label: "Inglés (EN)", name: en, widget: text }
+          - { label: "Español (ES)", name: es, widget: text }
+
+      - label: "Puntos Destacados (Highlights)"
+        name: highlights
+        widget: object
+        fields:
+          - label: "Highlights (Inglés · EN)"
+            name: en
+            widget: list
+            field: { label: Destacado, name: item, widget: string }
+          - label: "Highlights (Español · ES)"
+            name: es
+            widget: list
+            field: { label: Destacado, name: item, widget: string }
+
+      - label: "Itinerario Paso a Paso"
+        name: itinerary
+        widget: list
+        summary: "{{fields.time}} — {{fields.title.es}}"
+        fields:
+          - { label: "Hora / Etapa", name: time, widget: string, hint: "Ej. 08:30 o Parada 1" }
+          - label: "Título de la Parada"
+            name: title
+            widget: object
+            fields:
+              - { label: "Inglés (EN)", name: en, widget: string }
+              - { label: "Español (ES)", name: es, widget: string }
+          - label: "Descripción"
+            name: description
+            widget: object
+            fields:
+              - { label: "Inglés (EN)", name: en, widget: text }
+              - { label: "Español (ES)", name: es, widget: text }
+
+      - label: "Preguntas Frecuentes (Schema FAQPage SEO/IA)"
+        name: faqs
+        widget: list
+        required: false
+        summary: "{{fields.question.es}}"
+        fields:
+          - label: "Pregunta"
+            name: question
+            widget: object
+            fields:
+              - { label: "Inglés (EN)", name: en, widget: string }
+              - { label: "Español (ES)", name: es, widget: string }
+          - label: "Respuesta"
+            name: answer
+            widget: object
+            fields:
+              - { label: "Inglés (EN)", name: en, widget: text }
+              - { label: "Español (ES)", name: es, widget: text }
+
+      - label: "Reseñas Verificadas de Viajeros (Mínimo 2)"
+        name: reviews
+        widget: list
+        min: 2
+        summary: "{{fields.author}} ({{fields.rating}}★) · {{fields.source}}"
+        fields:
+          - { label: "Autor", name: author, widget: string }
+          - { label: "Origen / Ciudad", name: origin, widget: string }
+          - { label: "Calificación (1 a 5)", name: rating, widget: number, value_type: int, min: 1, max: 5, default: 5 }
+          - { label: "Fecha (YYYY-MM)", name: date, widget: string, default: "2026-11" }
+          - { label: "Fuente", name: source, widget: string, default: "Google Reviews" }
+          - label: "Comentario"
+            name: quote
+            widget: object
+            fields:
+              - { label: "Inglés (EN)", name: en, widget: text }
+              - { label: "Español (ES)", name: es, widget: text }
+
+  # ===========================================================================
+  # 2. CONFIGURACIÓN DEL SITIO (theme.json e integrations.json)
+  # ===========================================================================
+  - name: settings
+    label: Configuración del Sitio
+    description: "Administra la identidad del destino, portada Hero, colonias y conexiones de Bókun, WhatsApp y Analítica en Tiempo Real."
+    files:
+      - name: theme
+        label: "Identidad, Hero y Colonias"
+        file: src/config/theme.json
+        format: json
+        fields:
+          - label: "Destino e Identidad de Marca"
+            name: destination
+            widget: object
+            fields:
+              - { label: "ID del Destino", name: id, widget: string }
+              - { label: "Dominio", name: domain, widget: string }
+              - { label: "URL Base (https://...)", name: siteUrl, widget: string }
+              - { label: "Nombre de Marca", name: brandName, widget: string }
+              - { label: "Monograma Corto", name: brandMark, widget: string }
+              - { label: "Usuario Redes Sociales", name: socialHandle, widget: string }
+              - { label: "Idioma Predeterminado", name: defaultLocale, widget: select, options: ["en", "es"], default: "en" }
+              - label: "Idiomas Soportados"
+                name: supportedLocales
+                widget: list
+                field: { label: Idioma, name: locale, widget: string }
+              - { label: "Divisa Predeterminada", name: defaultCurrency, widget: select, options: ["USD", "MXN"], default: "USD" }
+              - label: "Divisas Soportadas"
+                name: supportedCurrencies
+                widget: list
+                field: { label: Divisa, name: curr, widget: string }
+              - { label: "Tipo de Cambio Referencial (MXN por 1 USD)", name: exchangeRateMxnPerUsd, widget: number, value_type: float }
+              - label: "Nombre de la Ciudad / Destino"
+                name: city
+                widget: object
+                fields:
+                  - { label: "Inglés (EN)", name: en, widget: string }
+                  - { label: "Español (ES)", name: es, widget: string }
+              - label: "Eslogan Principal"
+                name: tagline
+                widget: object
+                fields:
+                  - { label: "Inglés (EN)", name: en, widget: string }
+                  - { label: "Español (ES)", name: es, widget: string }
+              - label: "Portada Principal (Hero)"
+                name: hero
+                widget: object
+                fields:
+                  - label: "Modo Visual del Hero"
+                    name: mediaType
+                    widget: select
+                    default: video
+                    options:
+                      - { label: "Carrusel de Videos MP4", value: video }
+                      - { label: "Imagen Estática de Portada", value: image }
+                  - { label: "Imagen Poster de Video (Carga instantánea)", name: poster, widget: image }
+                  - { label: "Duración Transición Crossfade (ms)", name: crossfadeMs, widget: number, value_type: int, default: 1200 }
+                  - label: "Lista de Videos MP4 del Hero"
+                    name: videos
+                    widget: list
+                    hint: "Rutas relativas en public/videos/ (ej. /videos/hero-01.mp4)."
+                    field: { label: Ruta de video, name: video, widget: string }
+                  - label: "Cintillo Superior (Eyebrow)"
+                    name: eyebrow
+                    widget: object
+                    fields:
+                      - { label: "Inglés (EN)", name: en, widget: string }
+                      - { label: "Español (ES)", name: es, widget: string }
+                  - label: "Titular Principal (H1)"
+                    name: headline
+                    widget: object
+                    fields:
+                      - { label: "Inglés (EN)", name: en, widget: string }
+                      - { label: "Español (ES)", name: es, widget: string }
+                  - label: "Subtítulo"
+                    name: subheadline
+                    widget: object
+                    fields:
+                      - { label: "Inglés (EN)", name: en, widget: text }
+                      - { label: "Español (ES)", name: es, widget: text }
+                  - { label: "Imagen Hero (Respaldo / Modo Imagen)", name: image, widget: image }
+                  - label: "Alt de Imagen Hero"
+                    name: imageAlt
+                    widget: object
+                    fields:
+                      - { label: "Inglés (EN)", name: en, widget: string }
+                      - { label: "Español (ES)", name: es, widget: string }
+
+          - label: "Datos del Operador y Prueba Social"
+            name: operator
+            widget: object
+            fields:
+              - { label: "Razón Social / Operador Legal", name: legalName, widget: string }
+              - { label: "Nombre Corto", name: shortName, widget: string }
+              - { label: "Años de Operación", name: yearsOperating, widget: number, value_type: int }
+              - { label: "Calificación Google (ej. 4.8)", name: googleRating, widget: number, value_type: float }
+              - { label: "Total de Reseñas Google", name: googleReviewCount, widget: number, value_type: int }
+              - { label: "URL de Perfil de Google Business", name: googleBusinessUrl, widget: string }
+              - { label: "Correo de Contacto", name: email, widget: string }
+              - { label: "Etiqueta Visible de WhatsApp", name: whatsappDisplay, widget: string }
+              - label: "Aviso Legal de Independencia (Disclaimer)"
+                name: disclaimer
+                widget: object
+                fields:
+                  - { label: "Inglés (EN)", name: en, widget: text }
+                  - { label: "Español (ES)", name: es, widget: text }
+
+          - label: "Paleta de Colores (Design Tokens)"
+            name: palette
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "Obsidian (Primario Oscuro)", name: obsidian, widget: color }
+              - { label: "Ivory (Fondo Editorial)", name: ivory, widget: color }
+              - { label: "Surface (Tarjetas)", name: surface, widget: color }
+              - { label: "Terracotta (Acento CTA)", name: terracotta, widget: color }
+              - { label: "Cobalt (Acento Secundario)", name: cobalt, widget: color }
+              - { label: "Mezcal Gold (Estrellas/Detalle)", name: mezcalGold, widget: color }
+              - { label: "Stone (Texto Secundario)", name: stone, widget: color }
+              - { label: "Border (Líneas Sutiles)", name: border, widget: color }
+
+          - label: "Secciones / Filtros del Catálogo (Arival)"
+            name: arivalSections
+            widget: list
+            collapsed: true
+            summary: "{{fields.label.es}} ({{fields.id}})"
+            fields:
+              - { label: "ID", name: id, widget: string }
+              - label: "Etiqueta"
+                name: label
+                widget: object
+                fields:
+                  - { label: "Inglés (EN)", name: en, widget: string }
+                  - { label: "Español (ES)", name: es, widget: string }
+              - { label: "Tipo Arival", name: arivalType, widget: string }
+
+          - label: "Colonias y Zonas Destacadas"
+            name: neighborhoods
+            widget: list
+            collapsed: true
+            summary: "{{fields.name.es}}"
+            fields:
+              - { label: "ID", name: id, widget: string }
+              - label: "Nombre"
+                name: name
+                widget: object
+                fields:
+                  - { label: "Inglés (EN)", name: en, widget: string }
+                  - { label: "Español (ES)", name: es, widget: string }
+              - label: "Subtítulo"
+                name: subtitle
+                widget: object
+                fields:
+                  - { label: "Inglés (EN)", name: en, widget: string }
+                  - { label: "Español (ES)", name: es, widget: string }
+              - { label: "Filtro de Sección Asociado", name: filterSection, widget: string }
+              - { label: "Imagen de Zona", name: image, widget: image }
+
+      - name: integrations
+        label: "Bókun, WhatsApp y Analítica"
+        file: src/config/integrations.json
+        format: json
+        fields:
+          - label: "Bókun Booking Channel UUID"
+            name: bokunChannelUuid
+            widget: string
+            required: false
+            hint: "Obténlo en Bókun → Settings → Booking channels. Al guardarlo, todos los calendarios se conectan en vivo."
+
+          - label: "Número WhatsApp Concierge (Formato internacional sin +)"
+            name: whatsappNumber
+            widget: string
+            required: true
+            hint: "Ej. 5215512345678"
+
+          - label: "Triple Stack de Analítica en Tiempo Real ($0/mes)"
+            name: analytics
+            widget: object
+            fields:
+              - { label: "Google Tag Manager ID (GTM-XXXXXXX)", name: gtmId, widget: string, required: false, hint: "Recomendado para medir ventas e-commerce de Bókun." }
+              - { label: "Google Analytics 4 ID (G-XXXXXXXXXX)", name: ga4Id, widget: string, required: false, hint: "Si ya cargas GA4 dentro de GTM, deja este campo vacío para no duplicar visitas." }
+              - { label: "Microsoft Clarity Project ID", name: clarityProjectId, widget: string, required: false, hint: "Activa mapas de calor y grabaciones de sesiones reales." }
+              - { label: "Cloudflare Web Analytics Beacon Token", name: cloudflareBeaconToken, widget: string, required: false, hint: "Mide visitas sin cookies y velocidad Core Web Vitals." }
+              - { label: "URL Embebida de Looker Studio (Opcional)", name: lookerStudioEmbedUrl, widget: string, required: false, hint: "Debe iniciar con https://lookerstudio.google.com/embed/..." }
+              - { label: "Acceso Directo a Google Analytics", name: ga4DashboardUrl, widget: string, default: "https://analytics.google.com/" }
+              - { label: "Acceso Directo a Microsoft Clarity", name: clarityDashboardUrl, widget: string, default: "https://clarity.microsoft.com/" }
+              - { label: "Acceso Directo a Cloudflare Analytics", name: cloudflareAnalyticsUrl, widget: string, default: "https://dash.cloudflare.com/" }
+              - { label: "Acceso Directo a Bókun Extranet", name: bokunAdminUrl, widget: string, default: "https://extranet.bokun.io/" }
+
+          - label: "Portal del Propietario y Soporte"
+            name: admin
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "GitHub Owner / Organización", name: repoOwner, widget: string }
+              - { label: "Nombre del Repositorio GitHub", name: repoName, widget: string }
+              - { label: "Rama Principal", name: repoBranch, widget: string, default: "main" }
+              - { label: "CMS Habilitado", name: cmsEnabled, widget: boolean, default: true }
+              - { label: "Correo de Soporte", name: supportEmail, widget: string }
+              - { label: "WhatsApp de Soporte (sin +)", name: supportWhatsapp, widget: string }
+              - { label: "Nombre de Agencia / Operador", name: agencyName, widget: string }

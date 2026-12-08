@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Administrador de Recursos (CMS) · Portal del Propietario</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="/admin/cms/config.yml" type="text/yaml" rel="cms-config-url" />
+    <style>
+      .portal-return-bar {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #111111;
+        color: #faf8f4;
+        border: 1px solid rgba(197, 155, 39, 0.45);
+        border-radius: 9999px;
+        padding: 8px 14px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        box-shadow: 0 12px 28px -10px rgba(17, 17, 17, 0.45);
+      }
+      .portal-return-bar a {
+        color: #faf8f4;
+        text-decoration: none;
+      }
+      .portal-return-bar a:hover {
+        color: #c85a32;
+      }
+      .portal-return-bar .sep {
+        opacity: 0.4;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <nav class="portal-return-bar" aria-label="Navegación del Portal del Propietario">
+      <a href="/admin/">← Portal</a>
+      <span class="sep">|</span>
+      <a href="/admin/guia/" target="_blank" rel="noopener">Manual PDF</a>
+      <span class="sep">|</span>
+      <a href="/" target="_blank" rel="noopener">Ver Sitio</a>
+    </nav>
+  </body>
+</html>

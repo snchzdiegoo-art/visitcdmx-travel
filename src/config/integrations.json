@@ -1,0 +1,24 @@
+{
+  "bokunChannelUuid": "",
+  "whatsappNumber": "5219981234567",
+  "analytics": {
+    "ga4Id": "",
+    "gtmId": "",
+    "clarityProjectId": "",
+    "cloudflareBeaconToken": "",
+    "lookerStudioEmbedUrl": "",
+    "ga4DashboardUrl": "https://analytics.google.com/",
+    "clarityDashboardUrl": "https://clarity.microsoft.com/",
+    "cloudflareAnalyticsUrl": "https://dash.cloudflare.com/",
+    "bokunAdminUrl": "https://extranet.bokun.io/"
+  },
+  "admin": {
+    "repoOwner": "snchzdiegoo-art",
+    "repoName": "visitcdmx-travel",
+    "repoBranch": "main",
+    "cmsEnabled": true,
+    "supportEmail": "concierge@visitcdmx.travel",
+    "supportWhatsapp": "5219981234567",
+    "agencyName": "SAT Mexico Tours & Travel"
+  }
+}

@@ -1,0 +1,514 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import theme from '../../config/theme.json';
+import { formatPrice, getIntegrations, getTourUrl } from '../../lib/i18n';
+import { sanitizeBokunWidgetPath } from '../../lib/security';
+
+const allTours = (await getCollection('tours')).sort((a, b) => a.data.order - b.data.order);
+const integrations = getIntegrations();
+const { analytics, admin, bokunChannelUuid } = integrations;
+
+const permanentCount = allTours.filter((t) => t.data.catalogType === 'permanent').length;
+const seasonalCount = allTours.filter((t) => t.data.catalogType === 'seasonal').length;
+const transferCount = allTours.filter((t) => t.data.catalogType === 'transfer').length;
+
+const hasLiveBokun = bokunChannelUuid.length > 0;
+const hasGaOrGtm = Boolean(analytics.gtmId || analytics.ga4Id);
+const hasClarity = Boolean(analytics.clarityProjectId);
+const hasCloudflareAnalytics = Boolean(analytics.cloudflareBeaconToken);
+const configuredTrackersCount =
+  (hasGaOrGtm ? 1 : 0) + (hasClarity ? 1 : 0) + (hasCloudflareAnalytics ? 1 : 0);
+
+const repoUrl =
+  admin.repoOwner && admin.repoName
+    ? `https://github.com/${admin.repoOwner}/${admin.repoName}`
+    : '';
+const commitsUrl = repoUrl ? `${repoUrl}/commits/${admin.repoBranch}` : '';
+const supportWhatsappUrl = `https://wa.me/${admin.supportWhatsapp}?text=${encodeURIComponent(
+  `Hola, necesito soporte técnico para el Portal del Propietario de ${theme.destination.brandName}.`,
+)}`;
+
+const widgetTypeLabels: Record<string, string> = {
+  calendar: 'Calendario',
+  'product-page': 'Página Producto',
+  'custom-path': 'Ruta Avanzada',
+};
+
+const catalogTypeLabels: Record<string, { label: string; cls: string }> = {
+  permanent: { label: 'Permanente', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  seasonal: { label: 'Estacional', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+  transfer: { label: 'Traslado', cls: 'bg-sky-50 text-sky-800 border-sky-200' },
+};
+---
+
+<BaseLayout
+  title={`Portal del Propietario | ${theme.destination.brandName}`}
+  description={`Centro de control, administrador de recursos y analítica en tiempo real de ${theme.destination.brandName}.`}
+  locale="es"
+  noindex={true}
+  noAnalytics={true}
+  minimalChrome={true}
+>
+  <!-- Top Owner Control Bar -->
+  <header class="sticky top-0 z-40 bg-obsidian text-ivory border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-9 h-9 rounded-full bg-white/10 border border-mezcal/50 flex items-center justify-center text-xs font-bold text-mezcal shrink-0">
+          {theme.destination.brandMark}
+        </span>
+        <div class="leading-tight truncate">
+          <p class="font-editorial text-lg font-bold text-white truncate">
+            {theme.destination.brandName}
+          </p>
+          <p class="text-[11px] uppercase tracking-[0.16em] text-ivory/65">
+            Portal del Propietario · {theme.operator.shortName}
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2 sm:gap-3 shrink-0" aria-label="Acciones del Portal">
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center rounded-full border border-white/15 hover:border-white/40 text-ivory/85 hover:text-white text-xs font-medium px-3.5 py-2 transition-colors"
+        >
+          Ver Sitio Público ↗
+        </a>
+        <a
+          href="/admin/guia/"
+          class="inline-flex items-center rounded-full border border-white/20 hover:border-mezcal text-ivory hover:text-mezcal text-xs font-semibold px-3.5 py-2 transition-colors"
+        >
+          Manual PDF
+        </a>
+        {admin.cmsEnabled ? (
+          <a
+            href="/admin/cms/"
+            class="inline-flex items-center rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold px-4 py-2 transition-colors"
+          >
+            Abrir CMS →
+          </a>
+        ) : (
+          <span class="inline-flex items-center rounded-full bg-white/10 text-ivory/70 text-xs font-semibold px-3.5 py-2">
+            CMS Pausado
+          </span>
+        )}
+      </nav>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <!-- Hero Action Banner -->
+    <section class="rounded-3xl bg-obsidian text-ivory p-7 sm:p-10 border border-white/10 shadow-xl shadow-obsidian/10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-semibold px-3 py-1">
+              100% Autoadministrable · $0 USD/mes Hosting
+            </span>
+            <span class="rounded-full bg-white/10 text-ivory/80 text-[11px] font-medium px-3 py-1">
+              Privado (noindex · sin rastreo de analítica)
+            </span>
+          </div>
+          <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-white leading-tight">
+            Centro de Control de {theme.destination.brandName}
+          </h1>
+          <p class="text-sm sm:text-base text-ivory/75 max-w-2xl leading-relaxed">
+            Publica nuevos tours bilingües (EN/ES), actualiza fotos, cambia videos del Hero y conecta nuevos
+            <strong> widgets de Bókun en tiempo real</strong> con usuario y contraseña, sin depender de soporte externo.
+            Cada publicación regenera automáticamente tu sitio, <code>sitemap-index.xml</code>, Schema JSON-LD y <code>llms.txt</code> en ~45 segundos.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            {admin.cmsEnabled ? (
+              <a
+                href="/admin/cms/"
+                class="inline-flex items-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold px-6 py-3 transition-colors shadow-md shadow-terracotta/25"
+              >
+                Abrir Administrador de Recursos (CMS) →
+              </a>
+            ) : (
+              <span class="inline-flex items-center gap-2 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-sm font-semibold px-5 py-3">
+                CMS desactivado temporalmente en integrations.json
+              </span>
+            )}
+            <a
+              href="/admin/guia/"
+              class="inline-flex items-center gap-2 rounded-full bg-white text-obsidian hover:bg-sand text-sm font-semibold px-5 py-3 transition-colors"
+            >
+              Manual de Uso e Imprimir PDF
+            </a>
+            <a
+              href={analytics.bokunAdminUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full border border-white/20 hover:border-white/45 text-ivory text-sm font-medium px-5 py-3 transition-colors"
+            >
+              Abrir Bókun Extranet ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick 3-Step Card -->
+        <div class="lg:col-span-4 rounded-2xl bg-white/5 border border-white/10 p-5 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-[0.16em] text-mezcal">
+            Publicar un nuevo tour en 3 pasos
+          </p>
+          <ol class="space-y-2.5 text-xs text-ivory/85 leading-relaxed">
+            <li class="flex gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-terracotta text-white font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
+              <span>En <strong>Bókun</strong>, activa el tour en <em>Product Distribution</em> y copia su <code>Experience ID</code>.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-terracotta text-white font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
+              <span>Entra a <strong>/admin/cms/</strong> → <em>Experiencias y Tours</em> → <em>Nuevo</em>, llena EN/ES y sube foto (&lt;500 KB).</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-terracotta text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
+              <span>Haz clic en <strong>Publicar</strong>. En ~45 s tu experiencia estará reservable en vivo y en <code>/llms.txt</code>.</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live System & Inventory KPIs -->
+    <section aria-label="Resumen del inventario y estado técnico">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-white border border-hairline p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone">Experiencias Publicadas</p>
+          <p class="mt-2 font-editorial text-3xl font-bold text-obsidian">{allTours.length}</p>
+          <p class="mt-1 text-xs text-stone">
+            {permanentCount} permanentes · {seasonalCount} estacionales · {transferCount} traslados
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-hairline p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone">Motor de Reservas Bókun</p>
+          <div class="mt-2 flex items-center gap-2">
+            <span class:list={['w-2.5 h-2.5 rounded-full', hasLiveBokun ? 'bg-emerald-500' : 'bg-amber-500']}></span>
+            <p class="font-semibold text-base text-obsidian">
+              {hasLiveBokun ? 'Conectado en Vivo' : 'Modo Demo Día 0'}
+            </p>
+          </div>
+          <p class="mt-1 text-xs text-stone truncate">
+            {hasLiveBokun
+              ? `UUID activo: ${bokunChannelUuid.slice(0, 8)}…`
+              : 'Agrega tu Booking Channel UUID en CMS → Bókun y Analítica.'}
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-hairline p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone">Triple Stack Analítica</p>
+          <p class="mt-2 font-editorial text-3xl font-bold text-obsidian">{configuredTrackersCount}/3</p>
+          <p class="mt-1 text-xs text-stone">
+            GA4/GTM · Microsoft Clarity · Cloudflare Analytics
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-hairline p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone">SEO, GEO y Respaldo Git</p>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <p class="font-semibold text-base text-obsidian">Automatizado</p>
+          </div>
+          <div class="mt-1.5 flex flex-wrap gap-2 text-xs">
+            <a href="/llms.txt" target="_blank" rel="noopener noreferrer" class="text-cobalt hover:underline font-medium">llms.txt ↗</a>
+            <span class="text-stone">·</span>
+            <a href="/sitemap-index.xml" target="_blank" rel="noopener noreferrer" class="text-cobalt hover:underline font-medium">sitemap ↗</a>
+            {commitsUrl && (
+              <>
+                <span class="text-stone">·</span>
+                <a href={commitsUrl} target="_blank" rel="noopener noreferrer" class="text-cobalt hover:underline font-medium">Historial Git ↗</a>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real-Time Analytics (Triple Stack $0/mes) -->
+    <section id="analitica" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-terracotta">
+            Inteligencia de Tráfico y Conversión ($0 USD/mes)
+          </p>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-obsidian mt-1">
+            Analítica en Tiempo Real (Triple Stack)
+          </h2>
+        </div>
+        <a
+          href="/admin/cms/"
+          class="text-xs font-semibold text-cobalt hover:underline"
+        >
+          Configurar IDs y Looker Studio en el CMS →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- 1. GA4 + GTM -->
+        <div class="rounded-2xl bg-white border border-hairline p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-obsidian">1. GA4 + GTM</span>
+              <span
+                class:list={[
+                  'inline-flex items-center gap-1.5 rounded-full text-[11px] font-semibold px-2.5 py-0.5 border',
+                  hasGaOrGtm
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200',
+                ]}
+              >
+                <span class:list={['w-1.5 h-1.5 rounded-full', hasGaOrGtm ? 'bg-emerald-500' : 'bg-amber-500']}></span>
+                {hasGaOrGtm ? 'Activo' : 'Pendiente ID'}
+              </span>
+            </div>
+            <p class="text-xs text-stone leading-relaxed">
+              Visitas en vivo, tiempo de permanencia, países, canales de adquisición y ventas confirmadas (<code>purchase</code>) del widget de Bókun.
+            </p>
+            <div class="text-[11px] text-charcoal bg-ivory rounded-xl px-3 py-2 border border-hairline font-mono space-y-0.5">
+              <p>GTM: {analytics.gtmId || 'Sin configurar'}</p>
+              <p>GA4: {analytics.ga4Id || 'Sin configurar'}</p>
+            </div>
+          </div>
+          <a
+            href={analytics.ga4DashboardUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center rounded-full bg-obsidian hover:bg-charcoal text-white text-xs font-semibold px-4 py-2.5 transition-colors"
+          >
+            Abrir Google Analytics 4 ↗
+          </a>
+        </div>
+
+        <!-- 2. Microsoft Clarity -->
+        <div class="rounded-2xl bg-white border border-hairline p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-obsidian">2. Microsoft Clarity</span>
+              <span
+                class:list={[
+                  'inline-flex items-center gap-1.5 rounded-full text-[11px] font-semibold px-2.5 py-0.5 border',
+                  hasClarity
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200',
+                ]}
+              >
+                <span class:list={['w-1.5 h-1.5 rounded-full', hasClarity ? 'bg-emerald-500' : 'bg-amber-500']}></span>
+                {hasClarity ? 'Activo' : 'Pendiente ID'}
+              </span>
+            </div>
+            <p class="text-xs text-stone leading-relaxed">
+              Mapas de calor de clics y scroll + grabaciones reales de dónde navegaron tus visitantes en móvil y escritorio (gratis ilimitado).
+            </p>
+            <div class="text-[11px] text-charcoal bg-ivory rounded-xl px-3 py-2 border border-hairline font-mono">
+              Project ID: {analytics.clarityProjectId || 'Sin configurar'}
+            </div>
+          </div>
+          <a
+            href={analytics.clarityDashboardUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center rounded-full bg-cobalt hover:bg-cobalt-dark text-white text-xs font-semibold px-4 py-2.5 transition-colors"
+          >
+            Abrir Mapas de Calor Clarity ↗
+          </a>
+        </div>
+
+        <!-- 3. Cloudflare Web Analytics -->
+        <div class="rounded-2xl bg-white border border-hairline p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-obsidian">3. Cloudflare Analytics</span>
+              <span
+                class:list={[
+                  'inline-flex items-center gap-1.5 rounded-full text-[11px] font-semibold px-2.5 py-0.5 border',
+                  hasCloudflareAnalytics
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200',
+                ]}
+              >
+                <span class:list={['w-1.5 h-1.5 rounded-full', hasCloudflareAnalytics ? 'bg-emerald-500' : 'bg-amber-500']}></span>
+                {hasCloudflareAnalytics ? 'Activo' : 'Pendiente Token'}
+              </span>
+            </div>
+            <p class="text-xs text-stone leading-relaxed">
+              Tráfico sin cookies (inmune a bloqueadores), velocidad real Core Web Vitals (LCP/INP/CLS) y métricas desde el borde global.
+            </p>
+            <div class="text-[11px] text-charcoal bg-ivory rounded-xl px-3 py-2 border border-hairline font-mono truncate">
+              Beacon: {analytics.cloudflareBeaconToken ? `${analytics.cloudflareBeaconToken.slice(0, 12)}…` : 'Sin configurar'}
+            </div>
+          </div>
+          <a
+            href={analytics.cloudflareAnalyticsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center rounded-full border border-hairline bg-ivory hover:bg-sand text-obsidian text-xs font-semibold px-4 py-2.5 transition-colors"
+          >
+            Abrir Cloudflare Analytics ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Looker Studio Executive Dashboard Embed -->
+      <div class="rounded-3xl bg-white border border-hairline overflow-hidden">
+        <div class="px-6 py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-2 bg-ivory/70">
+          <div>
+            <h3 class="font-sans text-sm font-bold text-obsidian">
+              Tablero Ejecutivo en Vivo (Looker Studio)
+            </h3>
+            <p class="text-xs text-stone">
+              Vista unificada de visitas, páginas más vistas, tiempo en sitio y conversiones de reserva.
+            </p>
+          </div>
+          <span class="text-[11px] font-semibold text-cobalt bg-cobalt/10 px-3 py-1 rounded-full">
+            {analytics.lookerStudioEmbedUrl ? 'Dashboard Conectado' : 'Listo para Conectar'}
+          </span>
+        </div>
+
+        {analytics.lookerStudioEmbedUrl ? (
+          <div class="aspect-[16/10] w-full bg-ivory">
+            <iframe
+              src={analytics.lookerStudioEmbedUrl}
+              title={`Tablero Ejecutivo Looker Studio — ${theme.destination.brandName}`}
+              class="w-full h-full border-0"
+              loading="lazy"
+              sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+              allowfullscreen
+            ></iframe>
+          </div>
+        ) : (
+          <div class="p-8 text-center max-w-2xl mx-auto space-y-3">
+            <p class="text-sm font-semibold text-obsidian">
+              Incrusta aquí tu reporte ejecutivo de Google Looker Studio
+            </p>
+            <p class="text-xs text-stone leading-relaxed">
+              En Looker Studio abre tu reporte conectado a GA4 → <strong>Archivo → Insertar informe → URL de inserción</strong>
+              (<code>https://lookerstudio.google.com/embed/...</code>) y pégala en{' '}
+              <strong>/admin/cms/ → Configuración del Sitio → Bókun, WhatsApp y Analítica</strong>.
+            </p>
+            <div class="pt-1">
+              <a
+                href="/admin/cms/"
+                class="inline-flex items-center rounded-full bg-obsidian hover:bg-charcoal text-white text-xs font-semibold px-5 py-2.5 transition-colors"
+              >
+                Pegar URL de Looker Studio en el CMS →
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- Published Catalog Inventory Table -->
+    <section id="catalogo" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-terracotta">
+            Inventario Sincronizado
+          </p>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-obsidian mt-1">
+            Catálogo Actual ({allTours.length} Experiencias)
+          </h2>
+        </div>
+        <a
+          href="/admin/cms/"
+          class="inline-flex items-center rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold px-4 py-2 transition-colors self-start sm:self-auto"
+        >
+          + Agregar o Editar Tours en CMS
+        </a>
+      </div>
+
+      <div class="rounded-3xl bg-white border border-hairline overflow-hidden shadow-xs">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-ivory border-b border-hairline text-[11px] uppercase tracking-wider text-stone">
+                <th class="py-3.5 px-5 font-semibold">Bókun ID</th>
+                <th class="py-3.5 px-4 font-semibold">Experiencia (ES / EN)</th>
+                <th class="py-3.5 px-4 font-semibold">Tipo</th>
+                <th class="py-3.5 px-4 font-semibold">Widget</th>
+                <th class="py-3.5 px-4 font-semibold">Tarifa Directa</th>
+                <th class="py-3.5 px-5 font-semibold text-right">Enlaces en Vivo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              {allTours.map((entry) => {
+                const t = entry.data;
+                const badge = catalogTypeLabels[t.catalogType] || catalogTypeLabels.permanent;
+                return (
+                  <tr class="hover:bg-ivory/50 transition-colors">
+                    <td class="py-3.5 px-5 font-mono text-xs font-semibold text-obsidian whitespace-nowrap">
+                      #{t.bokunId}
+                    </td>
+                    <td class="py-3.5 px-4 min-w-[240px]">
+                      <p class="font-semibold text-obsidian leading-snug">{t.title.es}</p>
+                      <p class="text-xs text-stone truncate max-w-md">{t.title.en}</p>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                      <span class:list={['inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', badge.cls]}>
+                        {badge.label}
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-charcoal whitespace-nowrap">
+                      <span>{widgetTypeLabels[t.bokunWidgetType || 'calendar'] || 'Calendario'}</span>
+                      {t.bokunWidgetType === 'custom-path' && !sanitizeBokunWidgetPath(t.bokunCalendarWidgetPath) && (
+                        <span class="block text-[10px] font-semibold text-amber-700 mt-0.5">
+                          URL bloqueada (usando calendario)
+                        </span>
+                      )}
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                      <p class="font-semibold text-obsidian text-xs">{formatPrice(t.priceUsd, 'USD')}</p>
+                      <p class="text-[11px] text-stone">{formatPrice(t.priceUsd, 'MXN')}</p>
+                    </td>
+                    <td class="py-3.5 px-5 text-right whitespace-nowrap space-x-2 text-xs font-semibold">
+                      <a href={getTourUrl(t.slug, 'en')} target="_blank" rel="noopener noreferrer" class="text-cobalt hover:underline">EN ↗</a>
+                      <a href={getTourUrl(t.slug, 'es')} target="_blank" rel="noopener noreferrer" class="text-terracotta hover:underline">ES ↗</a>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Support & Ownership Note -->
+    <footer class="rounded-3xl bg-sand/70 border border-hairline p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-1.5">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-stone">
+          Propiedad 100% del Titular · Soporte y Respaldo
+        </p>
+        <p class="text-sm text-charcoal max-w-2xl">
+          Este portal y su código fuente en GitHub pertenecen al propietario del dominio <strong>{theme.destination.domain}</strong>.
+          Si requieres soporte técnico opcional o nuevas integraciones, contáctanos directamente.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a
+          href="/admin/guia/"
+          class="inline-flex items-center rounded-full bg-obsidian hover:bg-charcoal text-white text-xs font-semibold px-4 py-2.5 transition-colors"
+        >
+          Ver Instructivo Completo
+        </a>
+        <a
+          href={supportWhatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 transition-colors"
+        >
+          Soporte WhatsApp ↗
+        </a>
+        <a
+          href={`mailto:${admin.supportEmail}`}
+          class="inline-flex items-center rounded-full border border-hairline bg-white hover:bg-ivory text-obsidian text-xs font-semibold px-4 py-2.5 transition-colors"
+        >
+          {admin.supportEmail}
+        </a>
+      </div>
+    </footer>
+  </div>
+</BaseLayout>

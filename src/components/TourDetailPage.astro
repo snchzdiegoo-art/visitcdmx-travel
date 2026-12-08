@@ -57,18 +57,22 @@ const schemas: Record<string, unknown>[] = [
       reviewCount: String(theme.operator.googleReviewCount),
     },
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: tour.faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question[locale],
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer[locale],
-      },
-    })),
-  },
+  ...(tour.faqs.length > 0
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: tour.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question[locale],
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer[locale],
+            },
+          })),
+        },
+      ]
+    : []),
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',

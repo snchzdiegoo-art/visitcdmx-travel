@@ -1,10 +1,95 @@
 import theme from '../config/theme.json';
 import bokun from '../config/bokun.json';
+import integrations from '../config/integrations.json';
+import {
+  sanitizeAnalyticsIds,
+  sanitizeBokunChannelUuid,
+  sanitizeHttpsUrl,
+  sanitizeLookerStudioUrl,
+  sanitizePhoneDigits,
+} from './security';
 
 export type Locale = 'en' | 'es';
 export type Currency = 'USD' | 'MXN';
 
-export const MXN_RATE = theme.destination.exchangeRateMxnPerUsd;
+export const MXN_RATE =
+  theme.destination.exchangeRateMxnPerUsd > 0 ? theme.destination.exchangeRateMxnPerUsd : 19.08;
+
+export function getIntegrations() {
+  const rawAnalytics = {
+    ga4Id: (import.meta.env.PUBLIC_GA4_ID || integrations.analytics.ga4Id || '').trim(),
+    gtmId: (import.meta.env.PUBLIC_GTM_ID || integrations.analytics.gtmId || '').trim(),
+    clarityProjectId: (
+      import.meta.env.PUBLIC_CLARITY_ID ||
+      integrations.analytics.clarityProjectId ||
+      ''
+    ).trim(),
+    cloudflareBeaconToken: (
+      import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN ||
+      integrations.analytics.cloudflareBeaconToken ||
+      ''
+    ).trim(),
+  };
+
+  const sanitizedAnalytics = sanitizeAnalyticsIds(rawAnalytics);
+  const rawLookerUrl = (
+    import.meta.env.PUBLIC_LOOKER_STUDIO_URL ||
+    integrations.analytics.lookerStudioEmbedUrl ||
+    ''
+  ).trim();
+
+  const rawBokunUuid =
+    import.meta.env.PUBLIC_BOKUN_CHANNEL_UUID ||
+    integrations.bokunChannelUuid ||
+    bokun.bookingChannelUUID ||
+    '';
+
+  const whatsappNumber = sanitizePhoneDigits(
+    import.meta.env.PUBLIC_WHATSAPP_NUMBER ||
+      integrations.whatsappNumber ||
+      bokun.whatsappDefaultNumber,
+    '5219981234567',
+  );
+
+  return {
+    bokunChannelUuid: sanitizeBokunChannelUuid(rawBokunUuid),
+    whatsappNumber,
+    analytics: {
+      ...sanitizedAnalytics,
+      lookerStudioEmbedUrl: sanitizeLookerStudioUrl(rawLookerUrl),
+      ga4DashboardUrl: sanitizeHttpsUrl(
+        integrations.analytics.ga4DashboardUrl,
+        'https://analytics.google.com/',
+      ),
+      clarityDashboardUrl: sanitizeHttpsUrl(
+        integrations.analytics.clarityDashboardUrl,
+        'https://clarity.microsoft.com/',
+      ),
+      cloudflareAnalyticsUrl: sanitizeHttpsUrl(
+        integrations.analytics.cloudflareAnalyticsUrl,
+        'https://dash.cloudflare.com/',
+      ),
+      bokunAdminUrl: sanitizeHttpsUrl(
+        integrations.analytics.bokunAdminUrl,
+        'https://extranet.bokun.io/',
+      ),
+    },
+    admin: {
+      repoOwner: (integrations.admin.repoOwner || '').trim(),
+      repoName: (integrations.admin.repoName || '').trim(),
+      repoBranch: (integrations.admin.repoBranch || 'main').trim() || 'main',
+      cmsEnabled: integrations.admin.cmsEnabled !== false,
+      supportEmail: (integrations.admin.supportEmail || theme.operator.email).trim(),
+      supportWhatsapp: sanitizePhoneDigits(
+        integrations.admin.supportWhatsapp ||
+          integrations.whatsappNumber ||
+          bokun.whatsappDefaultNumber,
+        whatsappNumber,
+      ),
+      agencyName: (integrations.admin.agencyName || theme.operator.legalName).trim(),
+    },
+  };
+}
 
 export function formatPrice(priceUsd: number, currency: Currency): string {
   if (currency === 'MXN') {
@@ -51,27 +136,22 @@ export function getAlternateUrl(pathname: string, targetLocale: Locale): string 
 }
 
 export function getWhatsappUrl(locale: Locale, contextTitle?: string): string {
-  const raw =
-    import.meta.env.PUBLIC_WHATSAPP_NUMBER ||
-    bokun.whatsappDefaultNumber ||
-    '5219981234567';
+  const raw = getIntegrations().whatsappNumber;
+  const brand = theme.destination.brandName;
+  const operator = theme.operator.shortName;
   const text =
     locale === 'es'
       ? contextTitle
-        ? `Hola equipo de VisitCDMX.travel (SAT Mexico), tengo una consulta sobre: ${contextTitle}`
-        : 'Hola equipo de VisitCDMX.travel (SAT Mexico), me gustaría ayuda para planear mis experiencias en CDMX.'
+        ? `Hola equipo de ${brand} (${operator}), tengo una consulta sobre: ${contextTitle}`
+        : `Hola equipo de ${brand} (${operator}), me gustaría ayuda para planear mis experiencias.`
       : contextTitle
-        ? `Hi VisitCDMX.travel (SAT Mexico) team, I have a question about: ${contextTitle}`
-        : 'Hi VisitCDMX.travel (SAT Mexico) team, I would love help planning my Mexico City experiences.';
+        ? `Hi ${brand} (${operator}) team, I have a question about: ${contextTitle}`
+        : `Hi ${brand} (${operator}) team, I would love help planning my experiences.`;
   return `https://wa.me/${raw}?text=${encodeURIComponent(text)}`;
 }
 
 export function getBokunChannelUuid(): string {
-  return (
-    import.meta.env.PUBLIC_BOKUN_CHANNEL_UUID ||
-    bokun.bookingChannelUUID ||
-    ''
-  ).trim();
+  return getIntegrations().bokunChannelUuid;
 }
 
 export const uiCopy = {
